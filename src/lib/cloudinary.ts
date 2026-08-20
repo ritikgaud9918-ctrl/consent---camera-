@@ -147,12 +147,27 @@ export async function uploadToCloudinary(
 }
 
 /**
- * Saves photo record into the server database so Admin Gallery can list it
+ * Saves photo record into the server database and localStorage so Admin Gallery can list it
  */
 async function syncPhotoRecordToBackend(photo: PhotoRecord): Promise<void> {
-  await fetch('/api/photos/record', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(photo),
-  });
+  // Always update local storage for static hosting (e.g. GitHub Pages)
+  try {
+    const local = localStorage.getItem('consent_camera_photos');
+    const list: PhotoRecord[] = local ? JSON.parse(local) : [];
+    const updated = [photo, ...list.filter((p) => p.id !== photo.id)];
+    localStorage.setItem('consent_camera_photos', JSON.stringify(updated));
+  } catch (lsErr) {
+    console.warn('LocalStorage save warning:', lsErr);
+  }
+
+  try {
+    await fetch('/api/photos/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(photo),
+    });
+  } catch (err) {
+    // Expected on static deployments like GitHub Pages where /api/* is not served
+    console.info('Backend record sync skipped or offline:', err);
+  }
 }
