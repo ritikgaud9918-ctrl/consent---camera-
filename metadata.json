@@ -1,0 +1,6 @@
+{
+  "name": "Consent Camera",
+  "description": "A privacy-first web application requiring explicit user consent to activate the camera, capture photos, and upload to storage with metadata and admin gallery management.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

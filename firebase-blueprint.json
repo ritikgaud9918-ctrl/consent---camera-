@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "Photo": {
+      "title": "Photo",
+      "description": "Captured photo record with upload metadata and storage location",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique photo identifier"
+        },
+        "filename": {
+          "type": "string",
+          "description": "Generated unique filename (e.g. photo_1771589300000_abc123.jpg)"
+        },
+        "url": {
+          "type": "string",
+          "description": "Direct download or access URL for the photo image"
+        },
+        "storagePath": {
+          "type": "string",
+          "description": "Path inside Firebase Storage bucket (e.g. photos/photo_123.jpg)"
+        },
+        "sizeBytes": {
+          "type": "number",
+          "description": "Size of the photo file in bytes"
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the photo (e.g. image/jpeg)"
+        },
+        "width": {
+          "type": "number",
+          "description": "Width resolution of the image in pixels"
+        },
+        "height": {
+          "type": "number",
+          "description": "Height resolution of the image in pixels"
+        },
+        "facingMode": {
+          "type": "string",
+          "enum": ["user", "environment"],
+          "description": "Camera orientation used when capturing"
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "Browser user agent when photo was taken"
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Epoch timestamp in milliseconds when photo was captured"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of upload"
+        }
+      },
+      "required": ["id", "filename", "url", "timestamp", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/photos/{photoId}": {
+      "schema": "Photo",
+      "description": "Collection of consent-captured photos and their metadata"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasAll(['id', 'filename', 'url', 'timestamp', 'createdAt'])
+        && data.id is string && data.id.size() <= 64
+        && data.filename is string && data.filename.size() <= 256
+        && data.url is string && data.url.size() <= 2048
+        && data.timestamp is number
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (!('sizeBytes' in data) || data.sizeBytes is number)
+        && (!('mimeType' in data) || (data.mimeType is string && data.mimeType.size() <= 64))
+        && (!('width' in data) || data.width is number)
+        && (!('height' in data) || data.height is number)
+        && (!('facingMode' in data) || (data.facingMode is string && data.facingMode.size() <= 32))
+        && (!('userAgent' in data) || (data.userAgent is string && data.userAgent.size() <= 512));
+    }
+
+    // Photos collection
+    match /photos/{photoId} {
+      // Allow reading individual photo or listing photos
+      allow read, list: if true;
+
+      // Allow creating photos with strict payload validation
+      allow create: if isValidId(photoId) && isValidPhoto(request.resource.data);
+
+      // Allow deletion of photos
+      allow delete: if isValidId(photoId);
+
+      // Prevent updating existing immutable photo records
+      allow update: if false;
+    }
+  }
+}
